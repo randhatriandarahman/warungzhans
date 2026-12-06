@@ -8,12 +8,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="locked">
 <canvas id="bg"></canvas>
 <div class="orb o1" data-d="0.04"></div><div class="orb o2" data-d="0.08"></div><div class="orb o3" data-d="0.14"></div>
+<div id="auth">
+  <form id="fl" class="panel authbox"><span class="crest">I</span><h1>Irzhan pe warong</h1><p class="sub">Masuk untuk mengelola kasir dan stok.</p>
+    <label>Username<input name="u" autocomplete="username" required></label>
+    <label>Password<input name="p" type="password" autocomplete="current-password" required></label>
+    <p class="err" role="alert"></p><button class="gold">Masuk</button><button type="button" class="ghost" data-to="fr">Belum punya akun? Daftar</button></form>
+  <form id="fr" class="panel authbox" hidden><span class="crest">I</span><h1>Buat akun</h1><p class="sub">Daftar untuk mulai memakai Irzhan pe warong.</p>
+    <label>Username<input name="u" autocomplete="username" minlength="3" required></label>
+    <label>Password (min. 6 karakter)<input name="p" type="password" autocomplete="new-password" minlength="6" required></label>
+    <label>Ulangi password<input name="c" type="password" autocomplete="new-password" required></label>
+    <p class="err" role="alert"></p><button class="gold">Daftar</button><button type="button" class="ghost" data-to="fl">Sudah punya akun? Masuk</button></form>
+</div>
 <div class="app">
   <header>
     <div class="brand"><span class="crest">I</span><div><h1>Irzhan pe warong</h1><p id="clock"></p></div></div>
+    <div class="who"><span id="user"></span><button id="logout" class="ghost">Keluar</button></div>
     <nav id="nav">
       <button data-v="kasir" class="on">Kasir</button><button data-v="stok">Stok</button>
       <button data-v="riwayat">Riwayat</button><button data-v="laporan">Laporan</button>
