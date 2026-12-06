@@ -104,7 +104,15 @@ function report(){
  $('#stats').innerHTML=`<div class="stat pro"><span>Profit</span><strong>${rp(c.profit)}</strong></div><div class="stat"><span>Omzet</span><strong>${rp(c.omzet)}</strong></div><div class="stat"><span>Transaksi</span><strong>${c.tr.length}</strong></div><div class="stat"><span>Barang terjual</span><strong>${qty}</strong></div>`;
  $('#bars').innerHTML=b.map((x,i)=>`<button class="bar ${i===sel?'on':''}" data-i="${i}" title="${rp(x.profit)}"><i style="height:${Math.max(x.profit/max*78,2)}%"></i>${x.l}</button>`).join('');
  const m={};c.tr.forEach(t=>t.items.forEach(i=>{m[i.nama]=m[i.nama]||{q:0,p:0};m[i.nama].q+=i.q;m[i.nama].p+=(i.jual-i.beli)*i.q}));
- $('#top').innerHTML=Object.entries(m).sort((a,b)=>b[1].q-a[1].q).slice(0,5).map(([n,v])=>`<div class="row"><b>${esc(n)}</b><span>${v.q} terjual · profit ${rp(v.p)}</span></div>`).join('')||'<p class="empty">Belum ada penjualan pada periode ini.</p>'}
+ $('#top').innerHTML=Object.entries(m).sort((a,b)=>b[1].q-a[1].q).slice(0,5).map(([n,v])=>`<div class="row"><b>${esc(n)}</b><span>${v.q} terjual · profit ${rp(v.p)}</span></div>`).join('')||'<p class="empty">Belum ada penjualan pada periode ini.</p>';
+ $('#plist').innerHTML=[...c.tr].reverse().map(t=>`<div class="row"><div><b>#${t.id} · ${rp(t.total)}</b><small>${new Date(t.ts).toLocaleString('id-ID')} · profit ${rp(t.profit)}</small></div><div class="act"><button data-id="${t.id}">Hapus</button></div></div>`).join('')||'<p class="empty">Tidak ada transaksi.</p>';
+ $('#hapusall').hidden=!c.tr.length;cur=c}
+let cur=null;
+const NOTE='Data laporan dihapus permanen dan stok barang tidak berubah.';
+$('#plist').onclick=e=>{const b=e.target.closest('button');if(!b||!confirm('Hapus transaksi #'+b.dataset.id+'? '+NOTE))return;
+ db.t=db.t.filter(t=>t.id!=b.dataset.id);save();report()};
+$('#hapusall').onclick=()=>{if(!cur||!cur.tr.length||!confirm(`Hapus ${cur.tr.length} transaksi pada periode ini? ${NOTE}`))return;
+ const ids=new Set(cur.tr.map(t=>t.id));db.t=db.t.filter(t=>!ids.has(t.id));save();report()};
 $('#bars').onclick=e=>{const b=e.target.closest('.bar');if(b){sel=+b.dataset.i;report()}};
 
 /* ---------- login & daftar ---------- */
