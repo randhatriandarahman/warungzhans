@@ -52,10 +52,11 @@ $('#selesai').onclick=()=>{
  db.t.push(tr);save();cart={};$('#bayar').value='';drawCart();grid();list();struk(tr)};
 function struk(t){
  const d=$('#dlg');
- d.innerHTML=`<h2>Irzhan pe warong</h2><small>${new Date(t.ts).toLocaleString('id-ID')} · #${t.id}</small>
- ${t.items.map(i=>`<div class="row"><b>${esc(i.nama)} ×${i.q}</b><span>${rp(i.jual*i.q)}</span></div>`).join('')}
- <div class="row"><b>Total</b><b>${rp(t.total)}</b></div><div class="row"><b>Tunai</b><span>${rp(t.bayar)}</span></div><div class="row"><b>Kembalian</b><span>${rp(t.bayar-t.total)}</span></div>
- <div class="two" style="margin-top:16px"><button class="ghost" onclick="window.print()">Cetak</button><button class="gold" onclick="$('#dlg').close()">Selesai</button></div>`;d.showModal()}
+ d.innerHTML=`<h2>Transaksi berhasil</h2><div class="paper"><b>IRZHAN PE WARONG</b><small>${new Date(t.ts).toLocaleString('id-ID')}<br>No. ${t.id} · Kasir: ${esc(me)}</small><hr>
+ ${t.items.map(i=>`<div class="ln"><span>${esc(i.nama)}<small>${i.q} × ${rp(i.jual)}</small></span><span>${rp(i.jual*i.q)}</span></div>`).join('')}<hr>
+ <div class="ln"><b>Total</b><b>${rp(t.total)}</b></div><div class="ln"><span>Tunai</span><span>${rp(t.bayar)}</span></div><div class="ln"><span>Kembali</span><span>${rp(t.bayar-t.total)}</span></div><hr><small>Terima kasih sudah berbelanja!</small></div>
+ <p class="ask">Cetak struk?</p><div class="two"><button class="ghost" onclick="$('#dlg').close()">Tidak</button><button class="gold" onclick="window.print()">Cetak struk</button></div>`;d.showModal()}
+addEventListener('afterprint',()=>{const d=$('#dlg');if(d.open)d.close()});
 
 /* ---------- stok ---------- */
 function list(){
@@ -105,6 +106,27 @@ function report(){
  const m={};c.tr.forEach(t=>t.items.forEach(i=>{m[i.nama]=m[i.nama]||{q:0,p:0};m[i.nama].q+=i.q;m[i.nama].p+=(i.jual-i.beli)*i.q}));
  $('#top').innerHTML=Object.entries(m).sort((a,b)=>b[1].q-a[1].q).slice(0,5).map(([n,v])=>`<div class="row"><b>${esc(n)}</b><span>${v.q} terjual · profit ${rp(v.p)}</span></div>`).join('')||'<p class="empty">Belum ada penjualan pada periode ini.</p>'}
 $('#bars').onclick=e=>{const b=e.target.closest('.bar');if(b){sel=+b.dataset.i;report()}};
+
+/* ---------- login & daftar ---------- */
+const UK='irzhan_users_v1',SK='irzhan_sess';let users=[],me='';
+try{users=JSON.parse(localStorage.getItem(UK))||[]}catch(e){}
+async function hash(s){s='irzhan|'+s;const c=self.crypto&&self.crypto.subtle;
+ if(c){const b=await c.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ let h=5381;for(const ch of s)h=(h*33)^ch.charCodeAt(0);return 'x'+(h>>>0)}
+function enter(u){me=u;sessionStorage.setItem(SK,u);$('#user').textContent=u;document.body.classList.remove('locked');window.scrollTo(0,0)}
+function show(id){['fl','fr'].forEach(f=>{$('#'+f).hidden=f!==id;$('.err',$('#'+f)).textContent=''})}
+$$('[data-to]').forEach(b=>b.onclick=()=>show(b.dataset.to));
+$('#fl').onsubmit=async e=>{e.preventDefault();const f=e.target,u=f.u.value.trim().toLowerCase(),x=users.find(z=>z.u===u);
+ if(!x||x.h!==await hash(f.p.value)){$('.err',f).textContent='Username atau password salah.';return}
+ f.reset();enter(x.u)};
+$('#fr').onsubmit=async e=>{e.preventDefault();const f=e.target,u=f.u.value.trim().toLowerCase(),er=$('.err',f);
+ if(!/^[a-z0-9_.]{3,}$/.test(u))return er.textContent='Username minimal 3 karakter: huruf, angka, titik, atau garis bawah.';
+ if(f.p.value.length<6)return er.textContent='Password minimal 6 karakter.';
+ if(f.p.value!==f.c.value)return er.textContent='Ulangi password tidak cocok.';
+ if(users.some(z=>z.u===u))return er.textContent='Username sudah dipakai.';
+ users.push({u,h:await hash(f.p.value)});localStorage.setItem(UK,JSON.stringify(users));f.reset();enter(u)};
+$('#logout').onclick=()=>{sessionStorage.removeItem(SK);cart={};drawCart();document.body.classList.add('locked');show('fl')};
+{const s=sessionStorage.getItem(SK);if(s&&users.some(z=>z.u===s))enter(s);else show(users.length?'fl':'fr')}
 
 /* ---------- latar animasi + paralaks ---------- */
 const cv=$('#bg'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
